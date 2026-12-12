@@ -75,7 +75,7 @@
     <string name="version">Version %s</string>
     <string name="about_privacy">SnugFile works fully on your phone. It has no internet permission, no accounts, no ads and no tracking. Your original file is never changed.</string>
     <string name="licences">Licences</string>
-    <string name="licences_list">AndroidX, Jetpack Compose, Kotlin: Apache-2.0</string>
+    <string name="licences_list">AndroidX, Jetpack Compose, Kotlin, kotlinx.serialization, Koin: Apache-2.0</string>
     <string name="source_link">Source code: github.com/rizzSheikh/SnugFile</string>
     <string name="unit_kb">KB</string>
     <string name="unit_mb">MB</string>
