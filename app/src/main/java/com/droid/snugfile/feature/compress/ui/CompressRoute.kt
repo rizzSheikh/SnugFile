@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.droid.snugfile.core.limit.FitResult
 import com.droid.snugfile.core.limit.LimitParse
 import com.droid.snugfile.feature.compress.viewmodel.AppError
 import com.droid.snugfile.feature.compress.viewmodel.CompressViewModel
@@ -32,7 +33,7 @@ fun CompressRoute(viewModel: CompressViewModel, onAbout: () -> Unit, modifier: M
             if (pages > 1) state = state.copy(progress = page to pages)
             delay(2000L / pages)
         }
-        backToLimit()
+        state = state.copy(screen = Screen.Result, progress = null, result = SampleData.result(state))
     }
 
     val file = state.file
@@ -49,6 +50,14 @@ fun CompressRoute(viewModel: CompressViewModel, onAbout: () -> Unit, modifier: M
             modifier = modifier,
         )
         state.screen == Screen.Working -> WorkingScreen(state.progress, onCancel = ::backToLimit, modifier = modifier)
+        state.screen == Screen.Result && file != null -> ResultScreen(
+            state = state,
+            preview = { ResultPreview(file.pages ?: 1, SampleData::page) },
+            onSave = { (state.result as? FitResult.Fits)?.let { state = state.copy(savedSize = it.bytes.size.toLong()) } },
+            onShare = {},
+            onChangeLimit = ::backToLimit,
+            modifier = modifier,
+        )
         else -> HomeScreen(
             onPickPhoto = { state = state.withFile(SampleData.photo) },
             onPickPdf = { state = state.withFile(SampleData.pdf) },

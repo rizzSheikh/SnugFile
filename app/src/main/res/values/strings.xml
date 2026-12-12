@@ -47,4 +47,18 @@
     <string name="working">Making it fit…</string>
     <string name="working_page">Page %1$d of %2$d</string>
     <string name="cancel">Cancel</string>
+    <string name="result">Result</string>
+    <string name="fits_range">Fits: %1$s–%2$s %3$s</string>
+    <string name="fits_max">Fits: up to %1$s %2$s</string>
+    <string name="size_change">%1$s → %2$s</string>
+    <string name="padded_note">The picture was under the minimum, so the file was padded. The picture did not change.</string>
+    <string name="does_not_fit">Does not fit</string>
+    <string name="smallest_reached">Smallest reached: %s</string>
+    <string name="your_maximum">Your maximum: %s. Try a higher maximum.</string>
+    <string name="pixels_kept">Your pixel size %1$d × %2$d was kept.</string>
+    <string name="saved_checked">Saved. Checked saved file: %s.</string>
+    <string name="save">Save</string>
+    <string name="share">Share</string>
+    <string name="change_limit">Change limit</string>
+    <string name="page_preview">Preview, page %1$d of %2$d</string>
 </resources>
