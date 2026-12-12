@@ -7,11 +7,14 @@ import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
+import com.droid.snugfile.core.files.FileKind
 import com.droid.snugfile.core.image.PixelSize
+import com.droid.snugfile.core.image.parsePixelSize
 import com.droid.snugfile.feature.compress.ui.CropScreen
 import com.droid.snugfile.feature.compress.ui.ErrorDialog
 import com.droid.snugfile.feature.compress.ui.HomeScreen
@@ -45,24 +48,29 @@ fun CompressRoute(onAbout: () -> Unit, modifier: Modifier = Modifier, viewModel:
         state.screen == Screen.Working -> WorkingScreen(state.progress, onCancel = viewModel::back, modifier = modifier)
         state.screen == Screen.Result && file != null -> ResultScreen(
             state = state,
-            preview = { ResultPreview(file.pages ?: 1, SampleData::page) },
+            preview = {
+                ResultPreview(file.pages ?: 1, { index ->
+                    if (file.kind == FileKind.Pdf) SampleData.page(index) else viewModel.resultPage(index)
+                })
+            },
             onSave = viewModel::save,
             onShare = {},
             onChangeLimit = viewModel::back,
             modifier = modifier,
         )
         state.screen == Screen.Crop && file?.widthPx != null && file.heightPx != null -> {
-            val width = state.form.width.toIntOrNull()?.takeIf { it in 1..10_000 }
-            val height = state.form.height.toIntOrNull()?.takeIf { it in 1..10_000 }
-            CropScreen(
-                image = remember { SampleData.page(0) },
-                source = PixelSize(file.widthPx, file.heightPx),
-                initial = state.crop,
-                target = if (width != null && height != null) PixelSize(width, height) else null,
-                onUse = viewModel::setCrop,
-                onBack = viewModel::back,
-                modifier = modifier,
-            )
+            val image by produceState<ImageBitmap?>(null, file) { value = viewModel.cropImage() }
+            image?.let {
+                CropScreen(
+                    image = it,
+                    source = PixelSize(file.widthPx, file.heightPx),
+                    initial = state.crop,
+                    target = parsePixelSize(state.form.width, state.form.height).getOrNull(),
+                    onUse = viewModel::setCrop,
+                    onBack = viewModel::back,
+                    modifier = modifier,
+                )
+            }
         }
         else -> HomeScreen(
             onPickPhoto = { pickPhoto.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },

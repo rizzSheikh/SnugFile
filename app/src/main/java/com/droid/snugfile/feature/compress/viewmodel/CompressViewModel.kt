@@ -1,25 +1,37 @@
 package com.droid.snugfile.feature.compress.viewmodel
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.droid.snugfile.core.files.FileKind
 import com.droid.snugfile.core.files.FileStore
 import com.droid.snugfile.core.files.ImportResult
 import com.droid.snugfile.core.files.IncomingFiles
 import com.droid.snugfile.core.image.CropRect
+import com.droid.snugfile.core.image.compressPhoto
+import com.droid.snugfile.core.image.decodePreview
+import com.droid.snugfile.core.image.parsePixelSize
 import com.droid.snugfile.core.limit.FitResult
 import com.droid.snugfile.core.limit.LimitParse
 import com.droid.snugfile.core.limit.parseRange
 import com.droid.snugfile.feature.compress.ui.SampleData
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
 
 private const val FILE_OPEN = "file_open"
 
@@ -88,9 +100,51 @@ class CompressViewModel(
             return
         }
         _state.update { it.copy(screen = Screen.Working, range = parsed.range) }
+        val pixels = parsePixelSize(form.width, form.height)
+        val file = _state.value.file ?: return
+        val crop = _state.value.crop
+        val photo = file.kind == FileKind.Photo
+        if (photo && pixels.isFailure) {
+            _state.update { it.copy(screen = Screen.Limit, error = AppError.BadPixels) }
+            return
+        }
         job = viewModelScope.launch {
-            delay(2000)
-            _state.update { it.copy(screen = Screen.Result, progress = null, result = SampleData.result(it)) }
+            try {
+                val result = if (photo) {
+                    withContext(Dispatchers.Default) {
+                        compressPhoto(file.file, parsed.range, crop, pixels.getOrNull()) { ensureActive() }
+                    }
+                } else {
+                    delay(2000)
+                    SampleData.result(_state.value)
+                }
+                _state.update { it.copy(screen = Screen.Result, progress = null, result = result) }
+            } catch (e: IOException) {
+                fail(if (e.message.orEmpty().contains("ENOSPC")) AppError.NoSpace else AppError.Unreadable)
+            } catch (e: OutOfMemoryError) {
+                fail(AppError.Memory)
+            }
+        }
+    }
+
+    private fun fail(error: AppError) = _state.update { it.copy(screen = Screen.Limit, progress = null, error = error) }
+
+    /** The photo to crop, or null when it cannot be decoded. */
+    suspend fun cropImage(): ImageBitmap? = decoding { state.value.file?.let { decodePreview(it.file, 1600) } }
+
+    /** A page of the finished file. */
+    suspend fun resultPage(index: Int): ImageBitmap? = decoding {
+        val bytes = (state.value.result as? FitResult.Fits)?.bytes ?: return@decoding null
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    }
+
+    private suspend fun decoding(decode: () -> Bitmap?): ImageBitmap? = withContext(Dispatchers.Default) {
+        try {
+            decode()?.asImageBitmap()
+        } catch (e: IOException) {
+            null
+        } catch (e: OutOfMemoryError) {
+            null
         }
     }
 
