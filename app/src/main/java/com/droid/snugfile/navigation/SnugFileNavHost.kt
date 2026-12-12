@@ -4,7 +4,12 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.droid.snugfile.core.files.IncomingFiles
+import org.koin.compose.koinInject
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
@@ -15,6 +20,11 @@ import com.droid.snugfile.feature.compress.navigation.compressDestination
 
 @Composable
 fun SnugFileNavHost(navController: NavHostController = rememberNavController()) {
+    val incoming = koinInject<IncomingFiles>()
+    val arrivals by incoming.arrivals.collectAsStateWithLifecycle()
+    LaunchedEffect(arrivals) {
+        if (arrivals > 0) navController.popBackStack(CompressDestination, inclusive = false)
+    }
     Scaffold { padding ->
         NavHost(navController, startDestination = CompressDestination, Modifier.padding(padding).consumeWindowInsets(padding)) {
             compressDestination(onAbout = navController::navigateToAbout)

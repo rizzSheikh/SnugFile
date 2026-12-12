@@ -1,6 +1,10 @@
 package com.droid.snugfile.feature.compress.navigation
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -23,6 +27,9 @@ import com.droid.snugfile.feature.compress.viewmodel.Screen
 fun CompressRoute(onAbout: () -> Unit, modifier: Modifier = Modifier, viewModel: CompressViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     BackHandler(enabled = state.screen != Screen.Home, onBack = viewModel::back)
+
+    val pickPhoto = rememberLauncherForActivityResult(PickVisualMedia()) { it?.let(viewModel::open) }
+    val pickPdf = rememberLauncherForActivityResult(OpenDocument()) { it?.let(viewModel::open) }
 
     val file = state.file
     when {
@@ -58,8 +65,8 @@ fun CompressRoute(onAbout: () -> Unit, modifier: Modifier = Modifier, viewModel:
             )
         }
         else -> HomeScreen(
-            onPickPhoto = { viewModel.open(SampleData.photo) },
-            onPickPdf = { viewModel.open(SampleData.pdf) },
+            onPickPhoto = { pickPhoto.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
+            onPickPdf = { pickPdf.launch(arrayOf("application/pdf")) },
             onAbout = onAbout,
             modifier = modifier,
         )
