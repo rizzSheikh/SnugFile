@@ -25,13 +25,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.droid.snugfile.R
+import com.droid.snugfile.core.designsystem.components.TopBar
 import com.droid.snugfile.core.files.suggestedName
 import com.droid.snugfile.core.limit.FitResult
 import com.droid.snugfile.core.limit.formatSize
-import com.droid.snugfile.core.designsystem.components.TopBar
 import com.droid.snugfile.feature.compress.viewmodel.CompressUiState
 import com.droid.snugfile.feature.compress.viewmodel.Screen
 import com.droid.snugfile.ui.theme.SnugFileTheme
@@ -61,6 +65,10 @@ fun ResultScreen(
                         Text(
                             if (form.min.isBlank()) stringResource(R.string.fits_max, form.max.trim(), unitLabel(form.unit))
                             else stringResource(R.string.fits_range, form.min.trim(), form.max.trim(), unitLabel(form.unit)),
+                            Modifier.semantics {
+                                heading()
+                                liveRegion = LiveRegionMode.Polite
+                            },
                             style = MaterialTheme.typography.titleLarge,
                         )
                     }
@@ -76,12 +84,19 @@ fun ResultScreen(
                         }
                     }
                     Box(Modifier.fillMaxWidth().height(360.dp)) { preview() }
-                    state.savedSize?.let { Text(stringResource(R.string.saved_checked, formatSize(it))) }
+                    state.savedSize?.let { Text(stringResource(R.string.saved_checked, formatSize(it)), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
                 }
                 is FitResult.TooBig -> {
                     Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.does_not_fit), style = MaterialTheme.typography.titleLarge)
+                            Text(
+                                stringResource(R.string.does_not_fit),
+                                Modifier.semantics {
+                                    heading()
+                                    liveRegion = LiveRegionMode.Polite
+                                },
+                                style = MaterialTheme.typography.titleLarge,
+                            )
                             Text(stringResource(R.string.smallest_reached, formatSize(result.smallestBytes)))
                             Text(stringResource(R.string.your_maximum, stringResource(R.string.size_with_unit, form.max.trim(), unitLabel(form.unit))))
                             val width = form.width.toIntOrNull()

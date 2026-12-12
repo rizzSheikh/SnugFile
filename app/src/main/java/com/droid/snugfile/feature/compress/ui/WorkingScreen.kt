@@ -15,6 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.droid.snugfile.R
@@ -28,7 +31,7 @@ fun WorkingScreen(progress: Pair<Int, Int>?, onCancel: () -> Unit, modifier: Mod
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CircularProgressIndicator()
-        Text(stringResource(R.string.working), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.working), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleMedium)
         progress?.let { (page, count) -> Text(stringResource(R.string.working_page, page, count)) }
         OutlinedButton(onCancel, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.cancel)) }
     }

@@ -26,15 +26,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.droid.snugfile.R
+import com.droid.snugfile.core.designsystem.components.TopBar
 import com.droid.snugfile.core.files.FileKind
 import com.droid.snugfile.core.files.PickedFile
 import com.droid.snugfile.core.limit.SizeUnit
 import com.droid.snugfile.core.limit.formatSize
-import com.droid.snugfile.core.designsystem.components.TopBar
 import com.droid.snugfile.feature.compress.viewmodel.LimitForm
 import com.droid.snugfile.ui.theme.SnugFileTheme
 
@@ -77,7 +79,7 @@ fun LimitScreen(
                     Text(stringResource(R.string.pdf_warning), Modifier.fillMaxWidth().padding(12.dp))
                 }
             }
-            Text(stringResource(R.string.maximum_size), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.maximum_size), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PRESETS.forEach { (value, unit) ->
                     FilterChip(
@@ -104,7 +106,7 @@ fun LimitScreen(
             }
             if (file.kind == FileKind.Photo) {
                 OutlinedButton(onCrop, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.crop)) }
-                Text(stringResource(R.string.pixel_size), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.pixel_size), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
                         form.width, { onFormChange(form.copy(width = it)) }, Modifier.weight(1f),
