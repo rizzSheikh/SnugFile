@@ -24,3 +24,27 @@ fun formatSize(bytes: Long): String {
     val text = String.format(Locale.ROOT, "%.1f", rounded).removeSuffix(".0")
     return "$text ${if (mb) "MB" else "KB"}"
 }
+
+private const val MAX_LIMIT_BYTES = 1_000_000_000L
+private val NUMBER = Regex("""\d+([.,]\d*)?|[.,]\d+""")
+private val THOUSANDS = Regex(""",\d{3}$""") // "1,000" means one thousand in India
+
+/** Max counts 1 KB as 1000 and min as 1024, so both readings of a form pass. */
+fun parseRange(min: String, max: String, unit: SizeUnit): LimitParse {
+    if (max.isBlank()) return LimitParse.MissingMax
+    fun number(text: String): Double? {
+        val trimmed = text.trim()
+        if (!NUMBER.matches(trimmed) || THOUSANDS.containsMatchIn(trimmed)) return null
+        return trimmed.replace(',', '.').toDouble()
+    }
+    val maxValue = number(max) ?: return LimitParse.NotPositive
+    val minValue = (if (min.isBlank()) 0.0 else number(min)) ?: return LimitParse.NotPositive
+    val low = if (unit == SizeUnit.MB) 1_000_000 else 1_000
+    val high = if (unit == SizeUnit.MB) 1_048_576 else 1_024
+    if (maxValue <= 0 || maxValue * low > MAX_LIMIT_BYTES) return LimitParse.NotPositive
+    if (minValue > maxValue) return LimitParse.MinAboveMax
+    val minBytes = (minValue * high).toLong()
+    var maxBytes = (maxValue * low).toLong()
+    if (minBytes > maxBytes) maxBytes = (maxValue * high).toLong()
+    return LimitParse.Ok(SizeRange(minBytes, maxBytes))
+}

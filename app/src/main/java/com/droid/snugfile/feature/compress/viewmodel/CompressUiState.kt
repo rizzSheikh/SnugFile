@@ -3,6 +3,7 @@ package com.droid.snugfile.feature.compress.viewmodel
 import com.droid.snugfile.core.files.PickedFile
 import com.droid.snugfile.core.image.CropRect
 import com.droid.snugfile.core.limit.FitResult
+import com.droid.snugfile.core.limit.LimitParse
 import com.droid.snugfile.core.limit.SizeRange
 import com.droid.snugfile.core.limit.SizeUnit
 
@@ -28,6 +29,8 @@ data class CompressUiState(
     val range: SizeRange? = null,
     val savedSize: Long? = null,
     val error: AppError? = null,
+    /** Which message a [AppError.BadLimit] shows. */
+    val limitError: LimitParse? = null,
 ) {
     /** A new file clears everything that belonged to the old one; the typed limit stays. */
     fun withFile(file: PickedFile) = CompressUiState(screen = Screen.Limit, file = file, form = form)
