@@ -9,6 +9,9 @@ class IncomingFiles {
     /** Counts shares, so the navigation can return to the screen that shows them. */
     val arrivals = MutableStateFlow(0)
 
+    /** The last count the navigation acted on; a recreated screen must not repeat it. */
+    var handled = 0
+
     fun offer(uri: String) {
         pending.value = uri
         arrivals.value++

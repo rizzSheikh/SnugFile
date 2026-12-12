@@ -22,14 +22,16 @@ import com.droid.snugfile.feature.compress.navigation.compressDestination
 fun SnugFileNavHost(navController: NavHostController = rememberNavController()) {
     val incoming = koinInject<IncomingFiles>()
     val arrivals by incoming.arrivals.collectAsStateWithLifecycle()
-    LaunchedEffect(arrivals) {
-        if (arrivals > 0) navController.popBackStack(CompressDestination, inclusive = false)
-    }
     Scaffold { padding ->
         NavHost(navController, startDestination = CompressDestination, Modifier.padding(padding).consumeWindowInsets(padding)) {
             compressDestination(onAbout = navController::navigateToAbout)
             // Popping to the start is safe against a double tap; a plain pop could empty the stack.
             aboutDestination(onBack = { navController.popBackStack(CompressDestination, inclusive = false) })
+        }
+        // After NavHost: it sets the graph, and a share that starts the app arrives before that.
+        LaunchedEffect(arrivals) {
+            if (arrivals != incoming.handled) navController.popBackStack(CompressDestination, inclusive = false)
+            incoming.handled = arrivals
         }
     }
 }
