@@ -110,10 +110,15 @@ class FileStore(private val context: Context) {
         runCatching { DocumentsContract.deleteDocument(context.contentResolver, target) }
     }
 
+    /** Writes a finished file to the cache, for previews and sharing. */
+    suspend fun cache(bytes: ByteArray, name: String): File = withContext(Dispatchers.IO) {
+        val dir = File(context.cacheDir, "out").apply { mkdirs() }
+        File(dir, name).apply { writeBytes(bytes) }
+    }
+
     /** A copy in the cache that the receiving app may read. */
     suspend fun shareIntent(bytes: ByteArray, name: String, kind: FileKind): Intent = withContext(Dispatchers.IO) {
-        val dir = File(context.cacheDir, "out").apply { mkdirs() }
-        val file = File(dir, name).apply { writeBytes(bytes) }
+        val file = cache(bytes, name)
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
         Intent(Intent.ACTION_SEND)
             .setType(if (kind == FileKind.Pdf) "application/pdf" else "image/jpeg")

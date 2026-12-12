@@ -108,13 +108,18 @@ fun ResultScreen(
 
 private fun previewState(max: String) = CompressUiState(screen = Screen.Result, file = SampleData.photo)
     .let { it.copy(form = it.form.copy(max = max)) }
-    .let { it.copy(result = SampleData.result(it)) }
+    .let {
+        val result = if (max == "50") FitResult.TooBig(62_000) else {
+            FitResult.Fits(ByteArray(187_000), padded = false, widthPx = 1200, heightPx = 1600)
+        }
+        it.copy(result = result)
+    }
 
 @Preview(widthDp = 360, heightDp = 800)
 @Preview(widthDp = 360, heightDp = 800, uiMode = UI_MODE_NIGHT_YES)
 @Composable
 private fun ResultScreenFitsPreview() {
-    SnugFileTheme { Surface { ResultScreen(previewState("200"), { ResultPreview(1, SampleData::page) }, {}, {}, {}) } }
+    SnugFileTheme { Surface { ResultScreen(previewState("200"), { ResultPreview(1, { SampleData.page(it) }) }, {}, {}, {}) } }
 }
 
 @Preview(widthDp = 360, heightDp = 800)

@@ -28,7 +28,6 @@ import com.droid.snugfile.feature.compress.ui.HomeScreen
 import com.droid.snugfile.feature.compress.ui.LimitScreen
 import com.droid.snugfile.feature.compress.ui.ResultPreview
 import com.droid.snugfile.feature.compress.ui.ResultScreen
-import com.droid.snugfile.feature.compress.ui.SampleData
 import com.droid.snugfile.feature.compress.ui.WorkingScreen
 import com.droid.snugfile.feature.compress.viewmodel.CompressViewModel
 import com.droid.snugfile.feature.compress.viewmodel.Screen
@@ -61,9 +60,7 @@ fun CompressRoute(onAbout: () -> Unit, modifier: Modifier = Modifier, viewModel:
         state.screen == Screen.Result && file != null -> ResultScreen(
             state = state,
             preview = {
-                ResultPreview(file.pages ?: 1, { index ->
-                    if (file.kind == FileKind.Pdf) SampleData.page(index) else viewModel.resultPage(index)
-                })
+                ResultPreview(file.pages ?: 1, viewModel::resultPage)
             },
             onSave = {
                 (state.result as? FitResult.Fits)?.let {

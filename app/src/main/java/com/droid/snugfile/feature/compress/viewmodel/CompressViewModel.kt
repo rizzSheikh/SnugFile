@@ -22,10 +22,11 @@ import com.droid.snugfile.core.image.parsePixelSize
 import com.droid.snugfile.core.limit.FitResult
 import com.droid.snugfile.core.limit.LimitParse
 import com.droid.snugfile.core.limit.parseRange
-import com.droid.snugfile.feature.compress.ui.SampleData
+import com.droid.snugfile.core.pdf.compressPdf
+import com.droid.snugfile.core.pdf.renderPdfPage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,7 +34,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.io.IOException
 
 private const val FILE_OPEN = "file_open"
@@ -49,6 +53,8 @@ class CompressViewModel(
     )
     val state: StateFlow<CompressUiState> = _state.asStateFlow()
     private var job: Job? = null
+    private var preview: File? = null // the finished PDF, to render its pages from
+    private val rendering = Mutex() // PdfRenderer is not thread-safe
 
     init {
         saved[FILE_OPEN] = false
@@ -113,19 +119,26 @@ class CompressViewModel(
         }
         job = viewModelScope.launch {
             try {
-                val result = if (photo) {
-                    withContext(Dispatchers.Default) {
+                val result = withContext(Dispatchers.Default) {
+                    if (photo) {
                         compressPhoto(file.file, parsed.range, crop, pixels.getOrNull()) { ensureActive() }
+                    } else {
+                        compressPdf(file.file, parsed.range) { page, count ->
+                            ensureActive()
+                            if (count > 1) _state.update { it.copy(progress = page to count) }
+                        }
                     }
-                } else {
-                    delay(2000)
-                    SampleData.result(_state.value)
                 }
+                preview = if (!photo && result is FitResult.Fits) files.cache(result.bytes, "preview.pdf") else null
                 _state.update { it.copy(screen = Screen.Result, progress = null, result = result) }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: IOException) {
                 fail(if (e.message.orEmpty().contains("ENOSPC")) AppError.NoSpace else AppError.Unreadable)
             } catch (e: OutOfMemoryError) {
                 fail(AppError.Memory)
+            } catch (e: RuntimeException) {
+                fail(AppError.Unreadable) // damaged pages fail only when rendered
             }
         }
     }
@@ -137,14 +150,19 @@ class CompressViewModel(
 
     /** A page of the finished file. */
     suspend fun resultPage(index: Int): ImageBitmap? = decoding {
+        preview?.let { return@decoding rendering.withLock { renderPdfPage(it, index, 2000) } }
         val bytes = (state.value.result as? FitResult.Fits)?.bytes ?: return@decoding null
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
     }
 
-    private suspend fun decoding(decode: () -> Bitmap?): ImageBitmap? = withContext(Dispatchers.Default) {
+    private suspend fun decoding(decode: suspend () -> Bitmap?): ImageBitmap? = withContext(Dispatchers.Default) {
         try {
             decode()?.asImageBitmap()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: IOException) {
+            null
+        } catch (e: RuntimeException) {
             null
         } catch (e: OutOfMemoryError) {
             null
