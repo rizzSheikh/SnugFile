@@ -35,6 +35,7 @@ fun AboutScreen(state: AboutUiState, onSource: () -> Unit, onBack: () -> Unit, m
             Text(stringResource(R.string.version, state.version), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(R.string.about_privacy))
             Text(stringResource(R.string.licences), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.app_licence))
             Text(stringResource(R.string.licences_list))
             TextButton(onSource, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.source_link)) }
         }

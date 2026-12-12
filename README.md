@@ -64,3 +64,7 @@ Android Studio, or:
 ```
 
 Kotlin, Jetpack Compose, Material 3, Koin, Navigation Compose.
+
+## Licence
+
+SnugFile is free software under the [GNU General Public License v3.0 or later](LICENSE), with no warranty.
