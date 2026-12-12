@@ -5,7 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.droid.snugfile.assumeRealPdfRenderer
+import com.droid.snugfile.assumeOnDevice
 import com.droid.snugfile.core.files.FileStore
 import com.droid.snugfile.core.files.IncomingFiles
 import com.droid.snugfile.core.pdf.JpegPage
@@ -59,7 +59,7 @@ class PreviewTest {
 
     @Test
     fun pdfResultPagesAreRendered() = runBlocking {
-        assumeRealPdfRenderer()
+        assumeOnDevice()
         val pages = List(2) { JpegPage(jpeg(), 80, 60, 400, 300) }
         val model = compress("p.pdf", writeJpegPdf(pages))
         assertNotNull(model.resultPage(1))

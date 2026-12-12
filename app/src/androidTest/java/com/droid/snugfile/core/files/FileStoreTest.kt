@@ -9,7 +9,7 @@ import androidx.core.content.IntentCompat
 import com.droid.snugfile.core.limit.SizeRange
 import org.junit.Assert.assertArrayEquals
 import androidx.test.platform.app.InstrumentationRegistry
-import com.droid.snugfile.assumeRealPdfRenderer
+import com.droid.snugfile.assumeOnDevice
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -27,13 +27,13 @@ class FileStoreTest {
     @Test
     fun randomBytesAreUnreadable() {
         assertEquals(ImportResult.Unreadable, import("junk.jpg", ByteArray(1000) { (it * 31).toByte() }))
-        assumeRealPdfRenderer()
+        assumeOnDevice()
         assertEquals(ImportResult.Unreadable, import("bad.pdf", "%PDF-1.4 nonsense".toByteArray()))
     }
 
     @Test
     fun encryptedPdfIsLocked() {
-        assumeRealPdfRenderer()
+        assumeOnDevice()
         val hash = "0".repeat(64)
         val pdf = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n" +
             "2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\n" +
@@ -72,6 +72,12 @@ class FileStoreTest {
         val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)!!
         assertEquals("content", uri.scheme)
         assertArrayEquals(byteArrayOf(1, 2), context.contentResolver.openInputStream(uri)!!.use { it.readBytes() })
+    }
+
+    @Test
+    fun aGoneProviderIsLost() {
+        assumeOnDevice()
+        assertEquals(ImportResult.FileLost, runBlocking { store.import("content://nothing.here/1") })
     }
 
     @Test
