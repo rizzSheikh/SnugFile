@@ -21,4 +21,27 @@
         <item quantity="one">%d page</item>
         <item quantity="other">%d pages</item>
     </plurals>
+    <string name="ok">OK</string>
+    <string name="error_locked_title">This PDF is locked</string>
+    <string name="error_locked">Remove the password and try again.</string>
+    <string name="error_unreadable_title">Can\'t read this file</string>
+    <string name="error_unreadable">It may be damaged or an unsupported type.</string>
+    <string name="error_too_large_title">This file is too large</string>
+    <string name="error_too_large">SnugFile opens files up to 100 MB.</string>
+    <string name="error_not_empty_title">Choose a new name</string>
+    <string name="error_not_empty">That file already exists. SnugFile never writes over a file.</string>
+    <string name="error_no_space_title">Not enough storage</string>
+    <string name="error_no_space">Free some space and try again. Your original file is safe.</string>
+    <string name="error_memory_title">Not enough memory</string>
+    <string name="error_memory">Close other apps and try again.</string>
+    <string name="error_file_lost_title">Pick the file again</string>
+    <string name="error_file_lost">SnugFile can no longer open it.</string>
+    <string name="error_bad_limit_title">Check the limit</string>
+    <string name="error_limit_missing_max">Enter a maximum size.</string>
+    <string name="error_limit_not_positive">Enter a number above zero.</string>
+    <string name="error_limit_min_above_max">The minimum is larger than the maximum.</string>
+    <string name="error_bad_pixels_title">Check the pixel size</string>
+    <string name="error_bad_pixels">Enter both width and height, from 1 to 10000.</string>
+    <string name="error_save_title">Could not save</string>
+    <string name="error_save">The saved file did not match. Try again.</string>
 </resources>

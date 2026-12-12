@@ -8,6 +8,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.droid.snugfile.core.limit.LimitParse
+import com.droid.snugfile.feature.compress.viewmodel.AppError
 import com.droid.snugfile.feature.compress.viewmodel.CompressViewModel
 import com.droid.snugfile.feature.compress.viewmodel.Screen
 
@@ -26,7 +28,7 @@ fun CompressRoute(viewModel: CompressViewModel, onAbout: () -> Unit, modifier: M
             form = state.form,
             onFormChange = { state = state.copy(form = it) },
             onCrop = {},
-            onCompress = {},
+            onCompress = { if (state.form.max.isBlank()) state = state.copy(error = AppError.BadLimit) },
             onBack = { state = state.copy(screen = Screen.Home) },
             modifier = modifier,
         )
@@ -37,4 +39,6 @@ fun CompressRoute(viewModel: CompressViewModel, onAbout: () -> Unit, modifier: M
             modifier = modifier,
         )
     }
+
+    state.error?.let { ErrorDialog(it, LimitParse.MissingMax) { state = state.copy(error = null) } }
 }
