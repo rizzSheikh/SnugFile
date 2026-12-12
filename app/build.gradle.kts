@@ -65,6 +65,8 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(platform(libs.koin.bom))
     testImplementation(libs.koin.test)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4) // to compile EndToEndTest, which runs only on a phone
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
