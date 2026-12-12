@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.droid.snugfile.R
 import com.droid.snugfile.core.image.CropRect
 import com.droid.snugfile.core.image.PixelSize
-import com.droid.snugfile.core.ui.TopBar
+import com.droid.snugfile.core.designsystem.components.TopBar
 import com.droid.snugfile.ui.theme.SnugFileTheme
 
 private const val FREE = 0
@@ -123,9 +123,9 @@ fun CropScreen(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(shape == FREE, { choose(FREE) }, { Text(stringResource(R.string.crop_free)) })
-                FilterChip(shape == SQUARE, { choose(SQUARE) }, { Text("1:1") })
+                FilterChip(shape == SQUARE, { choose(SQUARE) }, { Text(stringResource(R.string.crop_square)) })
                 if (target != null) {
-                    FilterChip(shape == TARGET, { choose(TARGET) }, { Text("${target.width} × ${target.height}") })
+                    FilterChip(shape == TARGET, { choose(TARGET) }, { Text(stringResource(R.string.pixel_dimensions, target.width, target.height)) })
                 }
             }
             val buttons = listOf<Triple<String, Int, () -> Unit>>(

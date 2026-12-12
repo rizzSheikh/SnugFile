@@ -77,4 +77,9 @@
     <string name="licences">Licences</string>
     <string name="licences_list">AndroidX, Jetpack Compose, Kotlin: Apache-2.0</string>
     <string name="source_link">Source code: github.com/rizzSheikh/SnugFile</string>
+    <string name="unit_kb">KB</string>
+    <string name="unit_mb">MB</string>
+    <string name="size_with_unit">%1$s %2$s</string>
+    <string name="file_details">%1$s · %2$s</string>
+    <string name="crop_square">1:1</string>
 </resources>

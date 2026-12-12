@@ -1,4 +1,4 @@
-package com.droid.snugfile.core.ui
+package com.droid.snugfile.core.designsystem.components
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth

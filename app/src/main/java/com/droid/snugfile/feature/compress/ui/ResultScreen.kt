@@ -31,7 +31,7 @@ import com.droid.snugfile.R
 import com.droid.snugfile.core.files.suggestedName
 import com.droid.snugfile.core.limit.FitResult
 import com.droid.snugfile.core.limit.formatSize
-import com.droid.snugfile.core.ui.TopBar
+import com.droid.snugfile.core.designsystem.components.TopBar
 import com.droid.snugfile.feature.compress.viewmodel.CompressUiState
 import com.droid.snugfile.feature.compress.viewmodel.Screen
 import com.droid.snugfile.ui.theme.SnugFileTheme
@@ -59,8 +59,8 @@ fun ResultScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(painterResource(R.drawable.ic_check), null, tint = MaterialTheme.colorScheme.primary)
                         Text(
-                            if (form.min.isBlank()) stringResource(R.string.fits_max, form.max.trim(), form.unit.name)
-                            else stringResource(R.string.fits_range, form.min.trim(), form.max.trim(), form.unit.name),
+                            if (form.min.isBlank()) stringResource(R.string.fits_max, form.max.trim(), unitLabel(form.unit))
+                            else stringResource(R.string.fits_range, form.min.trim(), form.max.trim(), unitLabel(form.unit)),
                             style = MaterialTheme.typography.titleLarge,
                         )
                     }
@@ -83,7 +83,7 @@ fun ResultScreen(
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(stringResource(R.string.does_not_fit), style = MaterialTheme.typography.titleLarge)
                             Text(stringResource(R.string.smallest_reached, formatSize(result.smallestBytes)))
-                            Text(stringResource(R.string.your_maximum, "${form.max.trim()} ${form.unit.name}"))
+                            Text(stringResource(R.string.your_maximum, stringResource(R.string.size_with_unit, form.max.trim(), unitLabel(form.unit))))
                             val width = form.width.toIntOrNull()
                             val height = form.height.toIntOrNull()
                             if (width != null && height != null) Text(stringResource(R.string.pixels_kept, width, height))

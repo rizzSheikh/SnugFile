@@ -34,7 +34,7 @@ import com.droid.snugfile.core.files.FileKind
 import com.droid.snugfile.core.files.PickedFile
 import com.droid.snugfile.core.limit.SizeUnit
 import com.droid.snugfile.core.limit.formatSize
-import com.droid.snugfile.core.ui.TopBar
+import com.droid.snugfile.core.designsystem.components.TopBar
 import com.droid.snugfile.feature.compress.viewmodel.LimitForm
 import com.droid.snugfile.ui.theme.SnugFileTheme
 
@@ -68,7 +68,8 @@ fun LimitScreen(
                             stringResource(R.string.pixel_dimensions, file.widthPx, file.heightPx)
                         else -> null
                     }
-                    Text(listOfNotNull(formatSize(file.size), detail).joinToString(" · "), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val size = formatSize(file.size)
+                    Text(if (detail == null) size else stringResource(R.string.file_details, size, detail), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (file.kind == FileKind.Pdf) {
@@ -82,23 +83,23 @@ fun LimitScreen(
                     FilterChip(
                         selected = form.max == value && form.unit == unit,
                         onClick = { onFormChange(form.copy(max = value, unit = unit)) },
-                        label = { Text("$value ${unit.name}") },
+                        label = { Text(stringResource(R.string.size_with_unit, value, unitLabel(unit))) },
                     )
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SizeUnit.entries.forEach { unit ->
-                    FilterChip(form.unit == unit, { onFormChange(form.copy(unit = unit)) }, { Text(unit.name) })
+                    FilterChip(form.unit == unit, { onFormChange(form.copy(unit = unit)) }, { Text(unitLabel(unit)) })
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     form.min, { onFormChange(form.copy(min = it)) }, Modifier.weight(1f),
-                    label = { Text(stringResource(R.string.min_size, form.unit.name)) }, keyboardOptions = decimal, singleLine = true,
+                    label = { Text(stringResource(R.string.min_size, unitLabel(form.unit))) }, keyboardOptions = decimal, singleLine = true,
                 )
                 OutlinedTextField(
                     form.max, { onFormChange(form.copy(max = it)) }, Modifier.weight(1f),
-                    label = { Text(stringResource(R.string.max_size, form.unit.name)) }, keyboardOptions = decimal, singleLine = true,
+                    label = { Text(stringResource(R.string.max_size, unitLabel(form.unit))) }, keyboardOptions = decimal, singleLine = true,
                 )
             }
             if (file.kind == FileKind.Photo) {
