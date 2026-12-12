@@ -18,13 +18,9 @@ import com.droid.snugfile.core.files.suggestedName
 import com.droid.snugfile.core.image.CropRect
 import com.droid.snugfile.core.image.compressPhoto
 import com.droid.snugfile.core.image.decodePreview
-import com.droid.snugfile.core.image.parsePixelSize
 import com.droid.snugfile.core.limit.FitResult
-import com.droid.snugfile.core.limit.LimitParse
-import com.droid.snugfile.core.limit.parseRange
 import com.droid.snugfile.core.pdf.compressPdf
 import com.droid.snugfile.core.pdf.renderPdfPage
-import com.droid.snugfile.core.pdf.tooManyPages
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -85,16 +81,6 @@ class CompressViewModel(
         }
     }
 
-    private fun ImportResult.toError() = when (this) {
-        is ImportResult.Ok -> null
-        ImportResult.Unreadable -> AppError.Unreadable
-        ImportResult.Locked -> AppError.Locked
-        ImportResult.NoSpace -> AppError.NoSpace
-        ImportResult.TooLarge -> AppError.TooLarge
-        ImportResult.FileLost -> AppError.FileLost
-        ImportResult.Memory -> AppError.Memory
-    }
-
     fun setForm(form: LimitForm) = _state.update { it.copy(form = form) }
 
     fun showCrop() = _state.update { it.copy(screen = Screen.Crop) }
@@ -103,34 +89,26 @@ class CompressViewModel(
 
     fun compress() {
         if (job?.isActive == true) return // still opening a file
-        val form = _state.value.form
-        val parsed = parseRange(form.min, form.max, form.unit)
-        if (parsed !is LimitParse.Ok) {
-            _state.update { it.copy(error = AppError.BadLimit, limitError = parsed) }
-            return
-        }
-        _state.update { it.copy(screen = Screen.Working, range = parsed.range) }
-        val pixels = parsePixelSize(form.width, form.height)
         val file = _state.value.file ?: return
         val crop = _state.value.crop
         val photo = file.kind == FileKind.Photo
-        if (photo && pixels.isFailure) {
-            _state.update { it.copy(screen = Screen.Limit, error = AppError.BadPixels) }
-            return
+        val request = when (val checked = checkRequest(file, _state.value.form)) {
+            is Request.Ok -> checked
+            is Request.Refused -> {
+                _state.update { it.copy(screen = Screen.Limit, error = checked.error, limitError = checked.limitError) }
+                return
+            }
         }
-        if (!photo && tooManyPages(file.pages ?: 0, file.size, parsed.range)) {
-            _state.update { it.copy(screen = Screen.Limit, error = AppError.TooManyPages) }
-            return
-        }
+        _state.update { it.copy(screen = Screen.Working, range = request.range) }
         val previous = job // a cancelled run may still be using the file
         job = viewModelScope.launch {
             previous?.join()
             try {
                 val result = withContext(Dispatchers.Default) {
                     if (photo) {
-                        compressPhoto(file.file, parsed.range, crop, pixels.getOrNull()) { ensureActive() }
+                        compressPhoto(file.file, request.range, crop, request.pixels) { ensureActive() }
                     } else {
-                        compressPdf(file.file, parsed.range) { page, count ->
+                        compressPdf(file.file, request.range) { page, count ->
                             ensureActive()
                             if (count > 1) _state.update { it.copy(progress = page to count) }
                         }
@@ -179,10 +157,7 @@ class CompressViewModel(
     fun back() {
         job?.cancel()
         if (_state.value.screen == Screen.Limit) saved[FILE_OPEN] = false
-        _state.update {
-            val screen = if (it.screen == Screen.Limit) Screen.Home else Screen.Limit
-            it.copy(screen = screen, progress = null, result = null, savedSize = null)
-        }
+        _state.update { it.afterBack() }
     }
 
     fun dismissError() = _state.update { it.copy(error = null) }
@@ -193,12 +168,7 @@ class CompressViewModel(
         viewModelScope.launch {
             val saved = files.save(fits.bytes, target, range)
             _state.update {
-                when (saved) {
-                    is SaveResult.Ok -> it.copy(savedSize = saved.size)
-                    SaveResult.NotEmpty -> it.copy(error = AppError.NotEmpty)
-                    SaveResult.NoSpace -> it.copy(error = AppError.NoSpace)
-                    SaveResult.Mismatch, SaveResult.Failed -> it.copy(error = AppError.SaveFailed)
-                }
+                if (saved is SaveResult.Ok) it.copy(savedSize = saved.size) else it.copy(error = saved.toError())
             }
         }
     }
