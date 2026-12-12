@@ -72,4 +72,9 @@
     <string name="crop_larger">Make crop larger</string>
     <string name="use_crop">Use crop</string>
     <string name="keep_whole">Keep whole photo</string>
+    <string name="version">Version %s</string>
+    <string name="about_privacy">SnugFile works fully on your phone. It has no internet permission, no accounts, no ads and no tracking. Your original file is never changed.</string>
+    <string name="licences">Licences</string>
+    <string name="licences_list">AndroidX, Jetpack Compose, Kotlin: Apache-2.0</string>
+    <string name="source_link">Source code: github.com/rizzSheikh/SnugFile</string>
 </resources>
