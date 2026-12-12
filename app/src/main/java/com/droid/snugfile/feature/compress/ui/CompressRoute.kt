@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.droid.snugfile.core.image.PixelSize
 import com.droid.snugfile.core.limit.FitResult
 import com.droid.snugfile.core.limit.LimitParse
 import com.droid.snugfile.feature.compress.viewmodel.AppError
@@ -42,7 +43,7 @@ fun CompressRoute(viewModel: CompressViewModel, onAbout: () -> Unit, modifier: M
             file = file,
             form = state.form,
             onFormChange = { state = state.copy(form = it) },
-            onCrop = {},
+            onCrop = { state = state.copy(screen = Screen.Crop) },
             onCompress = {
                 state = if (state.form.max.isBlank()) state.copy(error = AppError.BadLimit) else state.copy(screen = Screen.Working)
             },
@@ -58,6 +59,19 @@ fun CompressRoute(viewModel: CompressViewModel, onAbout: () -> Unit, modifier: M
             onChangeLimit = ::backToLimit,
             modifier = modifier,
         )
+        state.screen == Screen.Crop && file?.widthPx != null && file.heightPx != null -> {
+            val width = state.form.width.toIntOrNull()?.takeIf { it in 1..10_000 }
+            val height = state.form.height.toIntOrNull()?.takeIf { it in 1..10_000 }
+            CropScreen(
+                image = remember { SampleData.page(0) },
+                source = PixelSize(file.widthPx, file.heightPx),
+                initial = state.crop,
+                target = if (width != null && height != null) PixelSize(width, height) else null,
+                onUse = { state = state.copy(crop = it, screen = Screen.Limit) },
+                onBack = ::backToLimit,
+                modifier = modifier,
+            )
+        }
         else -> HomeScreen(
             onPickPhoto = { state = state.withFile(SampleData.photo) },
             onPickPdf = { state = state.withFile(SampleData.pdf) },

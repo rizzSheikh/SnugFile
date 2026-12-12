@@ -61,4 +61,15 @@
     <string name="share">Share</string>
     <string name="change_limit">Change limit</string>
     <string name="page_preview">Preview, page %1$d of %2$d</string>
+    <string name="photo_to_crop">Photo to crop</string>
+    <string name="crop_small">This crop is smaller than %1$d × %2$d px. Enlarging will look soft.</string>
+    <string name="crop_free">Free</string>
+    <string name="move_crop_left">Move crop left</string>
+    <string name="move_crop_up">Move crop up</string>
+    <string name="move_crop_down">Move crop down</string>
+    <string name="move_crop_right">Move crop right</string>
+    <string name="crop_smaller">Make crop smaller</string>
+    <string name="crop_larger">Make crop larger</string>
+    <string name="use_crop">Use crop</string>
+    <string name="keep_whole">Keep whole photo</string>
 </resources>
