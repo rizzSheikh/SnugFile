@@ -1,5 +1,7 @@
 package com.droid.snugfile.core.image
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.runner.RunWith
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -15,6 +17,7 @@ import org.junit.Test
 import java.io.File
 import java.util.Random
 
+@RunWith(AndroidJUnit4::class)
 class PhotoCompressorTest {
     private val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
 

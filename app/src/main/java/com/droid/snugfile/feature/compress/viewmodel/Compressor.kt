@@ -19,5 +19,5 @@ object PlatformCompressor : Compressor {
         compressPhoto(source, range, crop, pixels, checkCancelled)
 
     override fun pdf(source: File, range: SizeRange, onPage: (page: Int, count: Int) -> Unit) =
-        compressPdf(source, range, onPage)
+        compressPdf(source, range, onPage = onPage)
 }

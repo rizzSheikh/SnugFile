@@ -34,6 +34,16 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            it.systemProperty("robolectric.graphicsMode", "NATIVE") // real bitmap, JPEG and PDF code
+            it.maxHeapSize = "2g"
+            it.exclude("**/PdfCompressorTest*") // needs the real PDF renderer; PdfLogicTest covers the logic
+        }
+    }
+    // The phone tests also run as unit tests, on Robolectric.
+    sourceSets.getByName("test").kotlin.directories.add("src/androidTest/java")
 }
 
 dependencies {
@@ -51,6 +61,8 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
     testImplementation(libs.junit)
+    testImplementation(libs.androidx.junit)
+    testImplementation(libs.robolectric)
     testImplementation(platform(libs.koin.bom))
     testImplementation(libs.koin.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))

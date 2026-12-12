@@ -1,5 +1,7 @@
 package com.droid.snugfile.core.files
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.runner.RunWith
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
@@ -7,11 +9,13 @@ import androidx.core.content.IntentCompat
 import com.droid.snugfile.core.limit.SizeRange
 import org.junit.Assert.assertArrayEquals
 import androidx.test.platform.app.InstrumentationRegistry
+import com.droid.snugfile.assumeRealPdfRenderer
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
 
+@RunWith(AndroidJUnit4::class)
 class FileStoreTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val store = FileStore(context)
@@ -23,11 +27,13 @@ class FileStoreTest {
     @Test
     fun randomBytesAreUnreadable() {
         assertEquals(ImportResult.Unreadable, import("junk.jpg", ByteArray(1000) { (it * 31).toByte() }))
+        assumeRealPdfRenderer()
         assertEquals(ImportResult.Unreadable, import("bad.pdf", "%PDF-1.4 nonsense".toByteArray()))
     }
 
     @Test
     fun encryptedPdfIsLocked() {
+        assumeRealPdfRenderer()
         val hash = "0".repeat(64)
         val pdf = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n" +
             "2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\n" +
@@ -70,6 +76,6 @@ class FileStoreTest {
 
     @Test
     fun aMissingFileIsLost() {
-        assertEquals(ImportResult.FileLost, runBlocking { store.import("content://nothing.here/1") })
+        assertEquals(ImportResult.FileLost, runBlocking { store.import(Uri.fromFile(File(context.cacheDir, "gone")).toString()) })
     }
 }

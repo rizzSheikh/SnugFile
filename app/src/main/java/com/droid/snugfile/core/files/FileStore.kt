@@ -4,14 +4,14 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
-import android.graphics.pdf.PdfRenderer
 import android.media.ExifInterface
 import android.net.Uri
-import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import androidx.core.content.FileProvider
 import com.droid.snugfile.core.limit.SizeRange
+import com.droid.snugfile.core.pdf.PdfOpener
+import com.droid.snugfile.core.pdf.PlatformPdf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -43,7 +43,7 @@ sealed interface SaveResult {
 fun isSavedCorrectly(written: ByteArray, readBack: ByteArray, range: SizeRange): Boolean =
     readBack.size.toLong() in range && readBack.contentEquals(written)
 
-class FileStore(private val context: Context) : FileAccess {
+class FileStore(private val context: Context, private val pdf: PdfOpener = PlatformPdf) : FileAccess {
     private val inDir get() = File(context.cacheDir, "in").apply { mkdirs() }
 
     /** Copies the picked file into the cache; the original is only ever read. */
@@ -140,17 +140,12 @@ class FileStore(private val context: Context) : FileAccess {
         return if (kind == FileKind.Pdf) inspectPdf(picked) else inspectPhoto(picked)
     }
 
-    private fun inspectPdf(picked: PickedFile): ImportResult {
-        val descriptor = ParcelFileDescriptor.open(picked.file, ParcelFileDescriptor.MODE_READ_ONLY)
-        return try {
-            PdfRenderer(descriptor).use {
-                if (it.pageCount > 0) ImportResult.Ok(picked.copy(pages = it.pageCount)) else ImportResult.Unreadable
-            }
-        } catch (e: SecurityException) {
-            ImportResult.Locked
-        } finally {
-            runCatching { descriptor.close() } // PdfRenderer may have closed it already
+    private fun inspectPdf(picked: PickedFile): ImportResult = try {
+        pdf.open(picked.file).use {
+            if (it.pageCount > 0) ImportResult.Ok(picked.copy(pages = it.pageCount)) else ImportResult.Unreadable
         }
+    } catch (e: SecurityException) {
+        ImportResult.Locked
     }
 
     private fun inspectPhoto(picked: PickedFile): ImportResult {

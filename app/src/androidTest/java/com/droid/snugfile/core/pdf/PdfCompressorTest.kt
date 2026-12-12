@@ -1,5 +1,7 @@
 package com.droid.snugfile.core.pdf
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.runner.RunWith
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
@@ -14,6 +16,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Random
 
+@RunWith(AndroidJUnit4::class)
 class PdfCompressorTest {
     private val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
 
