@@ -1,7 +1,11 @@
 package com.droid.snugfile.core.files
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.core.content.IntentCompat
+import com.droid.snugfile.core.limit.SizeRange
+import org.junit.Assert.assertArrayEquals
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -39,6 +43,29 @@ class FileStoreTest {
         val picked = (runBlocking { store.import(Uri.fromFile(source)) } as ImportResult.Ok).picked
         assertEquals(listOf("pic.png", source.length(), FileKind.Photo, 30, 20),
             listOf(picked.name, picked.size, picked.kind, picked.widthPx, picked.heightPx))
+    }
+
+    @Test
+    fun saveNeverWritesOverAFile() {
+        val target = uri("taken.jpg", byteArrayOf(9, 9))
+        assertEquals(SaveResult.NotEmpty, runBlocking { store.save(byteArrayOf(1), target, SizeRange(0, 10)) })
+        assertArrayEquals(byteArrayOf(9, 9), File(target.path!!).readBytes())
+    }
+
+    @Test
+    fun saveReportsTheSizeItReadBack() {
+        val source = uri("original.jpg", byteArrayOf(5, 5, 5))
+        val target = uri("new.jpg", ByteArray(0))
+        assertEquals(SaveResult.Ok(2), runBlocking { store.save(byteArrayOf(1, 2), target, SizeRange(0, 10)) })
+        assertArrayEquals(byteArrayOf(5, 5, 5), File(source.path!!).readBytes())
+    }
+
+    @Test
+    fun shareSendsAReadableContentUri() {
+        val intent = runBlocking { store.shareIntent(byteArrayOf(1, 2), "a_1KB.jpg", FileKind.Photo) }
+        val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)!!
+        assertEquals("content", uri.scheme)
+        assertArrayEquals(byteArrayOf(1, 2), context.contentResolver.openInputStream(uri)!!.use { it.readBytes() })
     }
 
     @Test

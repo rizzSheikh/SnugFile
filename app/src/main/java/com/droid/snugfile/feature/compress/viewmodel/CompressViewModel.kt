@@ -1,5 +1,6 @@
 package com.droid.snugfile.feature.compress.viewmodel
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -12,6 +13,8 @@ import com.droid.snugfile.core.files.FileKind
 import com.droid.snugfile.core.files.FileStore
 import com.droid.snugfile.core.files.ImportResult
 import com.droid.snugfile.core.files.IncomingFiles
+import com.droid.snugfile.core.files.SaveResult
+import com.droid.snugfile.core.files.suggestedName
 import com.droid.snugfile.core.image.CropRect
 import com.droid.snugfile.core.image.compressPhoto
 import com.droid.snugfile.core.image.decodePreview
@@ -159,5 +162,31 @@ class CompressViewModel(
 
     fun dismissError() = _state.update { it.copy(error = null) }
 
-    fun save() = _state.update { it.copy(savedSize = (it.result as? FitResult.Fits)?.bytes?.size?.toLong()) }
+    fun save(target: Uri) {
+        val fits = _state.value.result as? FitResult.Fits ?: return
+        val range = _state.value.range ?: return
+        viewModelScope.launch {
+            val saved = files.save(fits.bytes, target, range)
+            _state.update {
+                when (saved) {
+                    is SaveResult.Ok -> it.copy(savedSize = saved.size)
+                    SaveResult.NotEmpty -> it.copy(error = AppError.NotEmpty)
+                    SaveResult.NoSpace -> it.copy(error = AppError.NoSpace)
+                    SaveResult.Mismatch, SaveResult.Failed -> it.copy(error = AppError.SaveFailed)
+                }
+            }
+        }
+    }
+
+    /** Null when there is nothing to share or the copy cannot be written. */
+    suspend fun shareIntent(): Intent? {
+        val fits = _state.value.result as? FitResult.Fits ?: return null
+        val file = _state.value.file ?: return null
+        return try {
+            files.shareIntent(fits.bytes, suggestedName(file.name, fits.bytes.size.toLong(), file.kind), file.kind)
+        } catch (e: IOException) {
+            _state.update { it.copy(error = if (e.message.orEmpty().contains("ENOSPC")) AppError.NoSpace else AppError.SaveFailed) }
+            null
+        }
+    }
 }

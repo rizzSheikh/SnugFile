@@ -1,18 +1,25 @@
 package com.droid.snugfile.feature.compress.navigation
 
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import com.droid.snugfile.core.files.FileKind
+import com.droid.snugfile.core.files.suggestedName
+import com.droid.snugfile.core.limit.FitResult
+import kotlinx.coroutines.launch
 import com.droid.snugfile.core.image.PixelSize
 import com.droid.snugfile.core.image.parsePixelSize
 import com.droid.snugfile.feature.compress.ui.CropScreen
@@ -34,6 +41,11 @@ fun CompressRoute(onAbout: () -> Unit, modifier: Modifier = Modifier, viewModel:
     val pickPhoto = rememberLauncherForActivityResult(PickVisualMedia()) { it?.let(viewModel::open) }
     val pickPdf = rememberLauncherForActivityResult(OpenDocument()) { it?.let(viewModel::open) }
 
+    val savePhoto = rememberLauncherForActivityResult(CreateDocument("image/jpeg")) { it?.let(viewModel::save) }
+    val savePdf = rememberLauncherForActivityResult(CreateDocument("application/pdf")) { it?.let(viewModel::save) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
     val file = state.file
     when {
         state.screen == Screen.Limit && file != null -> LimitScreen(
@@ -53,8 +65,15 @@ fun CompressRoute(onAbout: () -> Unit, modifier: Modifier = Modifier, viewModel:
                     if (file.kind == FileKind.Pdf) SampleData.page(index) else viewModel.resultPage(index)
                 })
             },
-            onSave = viewModel::save,
-            onShare = {},
+            onSave = {
+                (state.result as? FitResult.Fits)?.let {
+                    val name = suggestedName(file.name, it.bytes.size.toLong(), file.kind)
+                    if (file.kind == FileKind.Pdf) savePdf.launch(name) else savePhoto.launch(name)
+                }
+            },
+            onShare = {
+                scope.launch { viewModel.shareIntent()?.let { context.startActivity(Intent.createChooser(it, null)) } }
+            },
             onChangeLimit = viewModel::back,
             modifier = modifier,
         )
