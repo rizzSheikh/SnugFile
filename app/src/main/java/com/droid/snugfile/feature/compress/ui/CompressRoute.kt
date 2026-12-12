@@ -2,6 +2,7 @@ package com.droid.snugfile.feature.compress.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,6 +13,7 @@ import com.droid.snugfile.core.limit.LimitParse
 import com.droid.snugfile.feature.compress.viewmodel.AppError
 import com.droid.snugfile.feature.compress.viewmodel.CompressViewModel
 import com.droid.snugfile.feature.compress.viewmodel.Screen
+import kotlinx.coroutines.delay
 
 @Composable
 fun CompressRoute(viewModel: CompressViewModel, onAbout: () -> Unit, modifier: Modifier = Modifier) {
@@ -19,7 +21,19 @@ fun CompressRoute(viewModel: CompressViewModel, onAbout: () -> Unit, modifier: M
     // shortcut: sample flow lives here and resets on rotation; moves into the view model with the real logic.
     var state by remember { mutableStateOf(initial) }
 
-    BackHandler(enabled = state.screen != Screen.Home) { state = state.copy(screen = Screen.Home) }
+    fun backToLimit() { state = state.copy(screen = Screen.Limit, progress = null, result = null, savedSize = null) }
+    BackHandler(enabled = state.screen != Screen.Home) {
+        if (state.screen == Screen.Limit) state = state.copy(screen = Screen.Home) else backToLimit()
+    }
+    LaunchedEffect(state.screen) {
+        if (state.screen != Screen.Working) return@LaunchedEffect
+        val pages = state.file?.pages ?: 1
+        for (page in 1..pages) {
+            if (pages > 1) state = state.copy(progress = page to pages)
+            delay(2000L / pages)
+        }
+        backToLimit()
+    }
 
     val file = state.file
     when {
@@ -28,10 +42,13 @@ fun CompressRoute(viewModel: CompressViewModel, onAbout: () -> Unit, modifier: M
             form = state.form,
             onFormChange = { state = state.copy(form = it) },
             onCrop = {},
-            onCompress = { if (state.form.max.isBlank()) state = state.copy(error = AppError.BadLimit) },
+            onCompress = {
+                state = if (state.form.max.isBlank()) state.copy(error = AppError.BadLimit) else state.copy(screen = Screen.Working)
+            },
             onBack = { state = state.copy(screen = Screen.Home) },
             modifier = modifier,
         )
+        state.screen == Screen.Working -> WorkingScreen(state.progress, onCancel = ::backToLimit, modifier = modifier)
         else -> HomeScreen(
             onPickPhoto = { state = state.withFile(SampleData.photo) },
             onPickPdf = { state = state.withFile(SampleData.pdf) },

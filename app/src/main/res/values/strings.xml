@@ -44,4 +44,7 @@
     <string name="error_bad_pixels">Enter both width and height, from 1 to 10000.</string>
     <string name="error_save_title">Could not save</string>
     <string name="error_save">The saved file did not match. Try again.</string>
+    <string name="working">Making it fit…</string>
+    <string name="working_page">Page %1$d of %2$d</string>
+    <string name="cancel">Cancel</string>
 </resources>
