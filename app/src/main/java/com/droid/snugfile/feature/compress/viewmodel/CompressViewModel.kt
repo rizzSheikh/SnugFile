@@ -3,27 +3,26 @@ package com.droid.snugfile.feature.compress.viewmodel
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.net.Uri
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.droid.snugfile.core.files.FileKind
-import com.droid.snugfile.core.files.FileStore
+import com.droid.snugfile.core.files.FileAccess
 import com.droid.snugfile.core.files.ImportResult
 import com.droid.snugfile.core.files.IncomingFiles
 import com.droid.snugfile.core.files.SaveResult
 import com.droid.snugfile.core.files.suggestedName
 import com.droid.snugfile.core.image.CropRect
-import com.droid.snugfile.core.image.compressPhoto
 import com.droid.snugfile.core.image.decodePreview
 import com.droid.snugfile.core.limit.FitResult
-import com.droid.snugfile.core.pdf.compressPdf
 import com.droid.snugfile.core.pdf.renderPdfPage
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,10 +39,13 @@ import java.io.IOException
 private const val FILE_OPEN = "file_open"
 
 class CompressViewModel(
-    private val files: FileStore,
+    private val files: FileAccess,
     incoming: IncomingFiles,
     private val saved: SavedStateHandle,
-) : ViewModel() {
+    private val compressor: Compressor = PlatformCompressor,
+    // What viewModelScope is by default; unit tests pass their own.
+    scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
+) : ViewModel(scope) {
     // The process died with a file open: the new one can no longer reach it.
     private val _state = MutableStateFlow(
         CompressUiState(error = if (saved.get<Boolean>(FILE_OPEN) == true) AppError.FileLost else null),
@@ -63,7 +65,7 @@ class CompressViewModel(
         }
     }
 
-    fun open(uri: Uri) {
+    fun open(uri: String) {
         val previous = job
         previous?.cancel()
         // Leaves a running compression or a result of the old file.
@@ -106,9 +108,9 @@ class CompressViewModel(
             try {
                 val result = withContext(Dispatchers.Default) {
                     if (photo) {
-                        compressPhoto(file.file, request.range, crop, request.pixels) { ensureActive() }
+                        compressor.photo(file.file, request.range, crop, request.pixels) { ensureActive() }
                     } else {
-                        compressPdf(file.file, request.range) { page, count ->
+                        compressor.pdf(file.file, request.range) { page, count ->
                             ensureActive()
                             if (count > 1) _state.update { it.copy(progress = page to count) }
                         }
@@ -162,7 +164,7 @@ class CompressViewModel(
 
     fun dismissError() = _state.update { it.copy(error = null) }
 
-    fun save(target: Uri) {
+    fun save(target: String) {
         val fits = _state.value.result as? FitResult.Fits ?: return
         val range = _state.value.range ?: return
         viewModelScope.launch {

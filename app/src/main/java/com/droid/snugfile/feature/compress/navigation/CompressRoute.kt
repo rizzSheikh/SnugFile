@@ -37,11 +37,11 @@ fun CompressRoute(onAbout: () -> Unit, modifier: Modifier = Modifier, viewModel:
     val state by viewModel.state.collectAsStateWithLifecycle()
     BackHandler(enabled = state.screen != Screen.Home, onBack = viewModel::back)
 
-    val pickPhoto = rememberLauncherForActivityResult(PickVisualMedia()) { it?.let(viewModel::open) }
-    val pickPdf = rememberLauncherForActivityResult(OpenDocument()) { it?.let(viewModel::open) }
+    val pickPhoto = rememberLauncherForActivityResult(PickVisualMedia()) { it?.let { uri -> viewModel.open(uri.toString()) } }
+    val pickPdf = rememberLauncherForActivityResult(OpenDocument()) { it?.let { uri -> viewModel.open(uri.toString()) } }
 
-    val savePhoto = rememberLauncherForActivityResult(CreateDocument("image/jpeg")) { it?.let(viewModel::save) }
-    val savePdf = rememberLauncherForActivityResult(CreateDocument("application/pdf")) { it?.let(viewModel::save) }
+    val savePhoto = rememberLauncherForActivityResult(CreateDocument("image/jpeg")) { it?.let { uri -> viewModel.save(uri.toString()) } }
+    val savePdf = rememberLauncherForActivityResult(CreateDocument("application/pdf")) { it?.let { uri -> viewModel.save(uri.toString()) } }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 

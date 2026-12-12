@@ -43,11 +43,13 @@ sealed interface SaveResult {
 fun isSavedCorrectly(written: ByteArray, readBack: ByteArray, range: SizeRange): Boolean =
     readBack.size.toLong() in range && readBack.contentEquals(written)
 
-class FileStore(private val context: Context) {
+class FileStore(private val context: Context) : FileAccess {
     private val inDir get() = File(context.cacheDir, "in").apply { mkdirs() }
 
     /** Copies the picked file into the cache; the original is only ever read. */
-    suspend fun import(uri: Uri): ImportResult = withContext(Dispatchers.IO) {
+    override suspend fun import(uri: String): ImportResult = import(Uri.parse(uri))
+
+    private suspend fun import(uri: Uri): ImportResult = withContext(Dispatchers.IO) {
         var copy: File? = null
         var kept = false
         try {
@@ -83,7 +85,10 @@ class FileStore(private val context: Context) {
     }
 
     /** Writes to a new, empty document and reads it back. A file with content is never touched. */
-    suspend fun save(bytes: ByteArray, target: Uri, range: SizeRange): SaveResult = withContext(Dispatchers.IO) {
+    override suspend fun save(bytes: ByteArray, target: String, range: SizeRange): SaveResult =
+        save(bytes, Uri.parse(target), range)
+
+    private suspend fun save(bytes: ByteArray, target: Uri, range: SizeRange): SaveResult = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
         var ours = false
         try {
@@ -111,13 +116,13 @@ class FileStore(private val context: Context) {
     }
 
     /** Writes a finished file to the cache, for previews and sharing. */
-    suspend fun cache(bytes: ByteArray, name: String): File = withContext(Dispatchers.IO) {
+    override suspend fun cache(bytes: ByteArray, name: String): File = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "out").apply { mkdirs() }
         File(dir, name).apply { writeBytes(bytes) }
     }
 
     /** A copy in the cache that the receiving app may read. */
-    suspend fun shareIntent(bytes: ByteArray, name: String, kind: FileKind): Intent = withContext(Dispatchers.IO) {
+    override suspend fun shareIntent(bytes: ByteArray, name: String, kind: FileKind): Intent = withContext(Dispatchers.IO) {
         val file = cache(bytes, name)
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
         Intent(Intent.ACTION_SEND)

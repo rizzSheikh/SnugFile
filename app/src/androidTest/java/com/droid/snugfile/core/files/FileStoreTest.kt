@@ -16,7 +16,7 @@ class FileStoreTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val store = FileStore(context)
 
-    private fun uri(name: String, bytes: ByteArray) = Uri.fromFile(File(context.cacheDir, name).apply { writeBytes(bytes) })
+    private fun uri(name: String, bytes: ByteArray) = Uri.fromFile(File(context.cacheDir, name).apply { writeBytes(bytes) }).toString()
 
     private fun import(name: String, bytes: ByteArray) = runBlocking { store.import(uri(name, bytes)) }
 
@@ -40,7 +40,7 @@ class FileStoreTest {
     fun photoKeepsItsNameAndSize() {
         val source = File(context.cacheDir, "pic.png")
         source.outputStream().use { Bitmap.createBitmap(30, 20, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
-        val picked = (runBlocking { store.import(Uri.fromFile(source)) } as ImportResult.Ok).picked
+        val picked = (runBlocking { store.import(Uri.fromFile(source).toString()) } as ImportResult.Ok).picked
         assertEquals(listOf("pic.png", source.length(), FileKind.Photo, 30, 20),
             listOf(picked.name, picked.size, picked.kind, picked.widthPx, picked.heightPx))
     }
@@ -49,7 +49,7 @@ class FileStoreTest {
     fun saveNeverWritesOverAFile() {
         val target = uri("taken.jpg", byteArrayOf(9, 9))
         assertEquals(SaveResult.NotEmpty, runBlocking { store.save(byteArrayOf(1), target, SizeRange(0, 10)) })
-        assertArrayEquals(byteArrayOf(9, 9), File(target.path!!).readBytes())
+        assertArrayEquals(byteArrayOf(9, 9), File(Uri.parse(target).path!!).readBytes())
     }
 
     @Test
@@ -57,7 +57,7 @@ class FileStoreTest {
         val source = uri("original.jpg", byteArrayOf(5, 5, 5))
         val target = uri("new.jpg", ByteArray(0))
         assertEquals(SaveResult.Ok(2), runBlocking { store.save(byteArrayOf(1, 2), target, SizeRange(0, 10)) })
-        assertArrayEquals(byteArrayOf(5, 5, 5), File(source.path!!).readBytes())
+        assertArrayEquals(byteArrayOf(5, 5, 5), File(Uri.parse(source).path!!).readBytes())
     }
 
     @Test
@@ -70,6 +70,6 @@ class FileStoreTest {
 
     @Test
     fun aMissingFileIsLost() {
-        assertEquals(ImportResult.FileLost, runBlocking { store.import(Uri.parse("content://nothing.here/1")) })
+        assertEquals(ImportResult.FileLost, runBlocking { store.import("content://nothing.here/1") })
     }
 }

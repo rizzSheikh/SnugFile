@@ -35,6 +35,6 @@ class MainActivity : ComponentActivity() {
         if (intent.action != Intent.ACTION_SEND) return
         // Only content URIs: a file:// one could point at this app's own private files.
         val uri = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
-        if (uri?.scheme == ContentResolver.SCHEME_CONTENT) incoming.offer(uri)
+        if (uri?.scheme == ContentResolver.SCHEME_CONTENT) incoming.offer(uri.toString())
     }
 }
