@@ -1,5 +1,6 @@
 package com.droid.snugfile.feature.compress.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -16,7 +17,19 @@ fun CompressRoute(viewModel: CompressViewModel, onAbout: () -> Unit, modifier: M
     // shortcut: sample flow lives here and resets on rotation; moves into the view model with the real logic.
     var state by remember { mutableStateOf(initial) }
 
-    when (state.screen) {
+    BackHandler(enabled = state.screen != Screen.Home) { state = state.copy(screen = Screen.Home) }
+
+    val file = state.file
+    when {
+        state.screen == Screen.Limit && file != null -> LimitScreen(
+            file = file,
+            form = state.form,
+            onFormChange = { state = state.copy(form = it) },
+            onCrop = {},
+            onCompress = {},
+            onBack = { state = state.copy(screen = Screen.Home) },
+            modifier = modifier,
+        )
         else -> HomeScreen(
             onPickPhoto = { state = state.withFile(SampleData.photo) },
             onPickPdf = { state = state.withFile(SampleData.pdf) },
