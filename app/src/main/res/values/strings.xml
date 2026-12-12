@@ -28,6 +28,8 @@
     <string name="error_unreadable">It may be damaged or an unsupported type.</string>
     <string name="error_too_large_title">This file is too large</string>
     <string name="error_too_large">SnugFile opens files up to 100 MB.</string>
+    <string name="error_too_many_pages_title">Too many pages</string>
+    <string name="error_too_many_pages">SnugFile can shrink PDFs of up to 100 pages.</string>
     <string name="error_not_empty_title">Choose a new name</string>
     <string name="error_not_empty">That file already exists. SnugFile never writes over a file.</string>
     <string name="error_no_space_title">Not enough storage</string>

@@ -12,6 +12,11 @@ import java.io.File
 import kotlin.math.roundToInt
 
 private const val MAX_PAGE_SIDE = 4000
+// shortcut: all pages are held in memory (500 ran out on a phone); stream to a file to lift this.
+private const val MAX_PDF_PAGES = 100
+
+/** A PDF already in [range] is not rebuilt, so any length passes. */
+fun tooManyPages(pages: Int, size: Long, range: SizeRange) = size !in range && pages > MAX_PDF_PAGES
 
 fun pagePixels(widthPt: Int, heightPt: Int, dpi: Int): PixelSize {
     var scale = dpi / 72f

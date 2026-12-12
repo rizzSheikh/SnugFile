@@ -20,6 +20,7 @@ fun ErrorDialog(error: AppError, limitError: LimitParse?, onDismiss: () -> Unit)
         AppError.Locked -> R.string.error_locked_title to R.string.error_locked
         AppError.Unreadable -> R.string.error_unreadable_title to R.string.error_unreadable
         AppError.TooLarge -> R.string.error_too_large_title to R.string.error_too_large
+        AppError.TooManyPages -> R.string.error_too_many_pages_title to R.string.error_too_many_pages
         AppError.NotEmpty -> R.string.error_not_empty_title to R.string.error_not_empty
         AppError.NoSpace -> R.string.error_no_space_title to R.string.error_no_space
         AppError.Memory -> R.string.error_memory_title to R.string.error_memory

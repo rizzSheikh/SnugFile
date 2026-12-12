@@ -24,6 +24,7 @@ import com.droid.snugfile.core.limit.LimitParse
 import com.droid.snugfile.core.limit.parseRange
 import com.droid.snugfile.core.pdf.compressPdf
 import com.droid.snugfile.core.pdf.renderPdfPage
+import com.droid.snugfile.core.pdf.tooManyPages
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -117,7 +118,13 @@ class CompressViewModel(
             _state.update { it.copy(screen = Screen.Limit, error = AppError.BadPixels) }
             return
         }
+        if (!photo && tooManyPages(file.pages ?: 0, file.size, parsed.range)) {
+            _state.update { it.copy(screen = Screen.Limit, error = AppError.TooManyPages) }
+            return
+        }
+        val previous = job // a cancelled run may still be using the file
         job = viewModelScope.launch {
+            previous?.join()
             try {
                 val result = withContext(Dispatchers.Default) {
                     if (photo) {

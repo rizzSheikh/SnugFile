@@ -9,7 +9,7 @@ import com.droid.snugfile.core.limit.SizeUnit
 
 enum class Screen { Home, Limit, Crop, Working, Result }
 
-enum class AppError { TooLarge, Unreadable, Locked, NoSpace, Memory, FileLost, BadLimit, BadPixels, NotEmpty, SaveFailed }
+enum class AppError { TooLarge, Unreadable, Locked, NoSpace, Memory, FileLost, BadLimit, BadPixels, NotEmpty, SaveFailed, TooManyPages }
 
 data class LimitForm(
     val min: String = "",
