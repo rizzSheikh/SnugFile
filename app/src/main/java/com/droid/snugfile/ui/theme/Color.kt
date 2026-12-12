@@ -1,11 +1,66 @@
 package com.droid.snugfile.ui.theme
 
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// Terracotta (SPEC D10). Roles Material would otherwise fill with its purple defaults reuse a sibling colour.
+internal val LightColors = lightColorScheme(
+    primary = Color(0xFF9C4221),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFFFDBCF),
+    onPrimaryContainer = Color(0xFF380D00),
+    secondary = Color(0xFF5D4037),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFFFDBCF),
+    onSecondaryContainer = Color(0xFF380D00),
+    tertiary = Color(0xFF524700),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFF8E287),
+    onTertiaryContainer = Color(0xFF221B00),
+    background = Color(0xFFFFF8F6),
+    onBackground = Color(0xFF231917),
+    surface = Color(0xFFFFF8F6),
+    onSurface = Color(0xFF231917),
+    surfaceVariant = Color(0xFFF1DFDA),
+    onSurfaceVariant = Color(0xFF53433F),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFFF8F6),
+    surfaceContainer = Color(0xFFFCEAE5),
+    surfaceContainerHigh = Color(0xFFF1DFDA),
+    surfaceContainerHighest = Color(0xFFF1DFDA),
+    outline = Color(0xFF85736E),
+    outlineVariant = Color(0xFFD8C2BC),
+    errorContainer = Color(0xFFF9DEDC),
+    onErrorContainer = Color(0xFF410E0B),
+)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+internal val DarkColors = darkColorScheme(
+    primary = Color(0xFFFFB59B),
+    onPrimary = Color(0xFF5A1B02),
+    primaryContainer = Color(0xFF5D4037),
+    onPrimaryContainer = Color(0xFFFFDBCF),
+    secondary = Color(0xFFFFDBCF),
+    onSecondary = Color(0xFF380D00),
+    secondaryContainer = Color(0xFF5D4037),
+    onSecondaryContainer = Color(0xFFFFDBCF),
+    tertiary = Color(0xFFF8E287),
+    onTertiary = Color(0xFF221B00),
+    tertiaryContainer = Color(0xFF524700),
+    onTertiaryContainer = Color(0xFFF8E287),
+    background = Color(0xFF1A110F),
+    onBackground = Color(0xFFF1DFDA),
+    surface = Color(0xFF1A110F),
+    onSurface = Color(0xFFF1DFDA),
+    surfaceVariant = Color(0xFF322825),
+    onSurfaceVariant = Color(0xFFD8C2BC),
+    surfaceContainerLowest = Color(0xFF1A110F),
+    surfaceContainerLow = Color(0xFF231917),
+    surfaceContainer = Color(0xFF271D1B),
+    surfaceContainerHigh = Color(0xFF322825),
+    surfaceContainerHighest = Color(0xFF322825),
+    outline = Color(0xFFA08C87),
+    outlineVariant = Color(0xFF53433F),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+)
