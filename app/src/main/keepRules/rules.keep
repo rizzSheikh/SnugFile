@@ -1,12 +1,7 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
-#
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
+# R8 keep rules for release builds. Shrinking is switched on by `optimization` in app/build.gradle.kts.
+# The app uses no reflection of its own, and AndroidX, Compose, Koin and kotlinx.serialization ship their
+# own rules, so nothing needs keeping here. Add a rule only for a failure seen in a release build.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Readable line numbers in crash reports; decode them with the mapping.txt of that release.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
