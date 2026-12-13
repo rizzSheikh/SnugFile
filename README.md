@@ -6,7 +6,13 @@ Make a photo or PDF fit a size limit, for job, exam, visa and government upload 
 - No accounts, ads, analytics or trackers.
 - Your original file is never changed.
 
-**Status:** version 1.0, all the features below work. Android 7.0 (API 24) and up.
+**Status:** version 1.0.0, all the features below work. Android 7.0 (API 24) and up.
+
+## Download
+
+**[Download SnugFile 1.0.0 (APK, 1.5 MB)](https://github.com/rizzSheikh/SnugFile/releases/download/v1.0.0/SnugFile-1.0.0.apk)**
+
+Open the file on your phone and allow your browser to install apps when Android asks. All versions are on the [releases page](https://github.com/rizzSheikh/SnugFile/releases).
 
 ## How it works
 
