@@ -10,5 +10,6 @@ sealed interface FitResult {
         val pages: Int? = null,
     ) : FitResult
 
-    data class TooBig(val smallestBytes: Long) : FitResult
+    /** [bytes] is the smallest attempt, for the preview only; never save or share it. */
+    data class TooBig(val smallestBytes: Long, val bytes: ByteArray? = null) : FitResult
 }

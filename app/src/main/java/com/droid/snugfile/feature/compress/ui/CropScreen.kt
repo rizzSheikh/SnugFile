@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -43,6 +42,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.droid.snugfile.R
+import com.droid.snugfile.core.designsystem.components.CheckChip
+import com.droid.snugfile.core.designsystem.components.Note
 import com.droid.snugfile.core.designsystem.components.TopBar
 import com.droid.snugfile.core.image.CropRect
 import com.droid.snugfile.core.image.PixelSize
@@ -126,15 +127,13 @@ fun CropScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (target != null && (crop.width * source.width < target.width - 0.5f || crop.height * source.height < target.height - 0.5f)) {
-                    Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = MaterialTheme.shapes.medium) {
-                        Text(stringResource(R.string.crop_small, target.width, target.height), Modifier.fillMaxWidth().padding(12.dp))
-                    }
+                    Note(R.drawable.ic_info, stringResource(R.string.crop_small, target.width, target.height))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(shape == FREE, { choose(FREE) }, { Text(stringResource(R.string.crop_free)) })
-                    FilterChip(shape == SQUARE, { choose(SQUARE) }, { Text(stringResource(R.string.crop_square)) })
+                    CheckChip(shape == FREE, stringResource(R.string.crop_free)) { choose(FREE) }
+                    CheckChip(shape == SQUARE, stringResource(R.string.crop_square)) { choose(SQUARE) }
                     if (target != null) {
-                        FilterChip(shape == TARGET, { choose(TARGET) }, { Text(stringResource(R.string.pixel_dimensions, target.width, target.height)) })
+                        CheckChip(shape == TARGET, stringResource(R.string.pixel_dimensions, target.width, target.height)) { choose(TARGET) }
                     }
                 }
                 val buttons = listOf<Triple<String, Int, () -> Unit>>(

@@ -116,7 +116,8 @@ class CompressViewModel(
                         }
                     }
                 }
-                preview = if (!photo && result is FitResult.Fits) files.cache(result.bytes, "preview.pdf") else null
+                val shown = result.previewBytes()
+                preview = if (!photo && shown != null) files.cache(shown, "preview.pdf") else null
                 _state.update { it.copy(screen = Screen.Result, progress = null, result = result) }
             } catch (e: CancellationException) {
                 throw e
@@ -130,6 +131,11 @@ class CompressViewModel(
         }
     }
 
+    private fun FitResult.previewBytes() = when (this) {
+        is FitResult.Fits -> bytes
+        is FitResult.TooBig -> bytes
+    }
+
     private fun fail(error: AppError) = _state.update { it.copy(screen = Screen.Limit, progress = null, error = error) }
 
     /** The photo to crop, or null when it cannot be decoded. */
@@ -138,7 +144,7 @@ class CompressViewModel(
     /** A page of the finished file. */
     suspend fun resultPage(index: Int): ImageBitmap? = decoding {
         preview?.let { return@decoding rendering.withLock { renderPdfPage(it, index, 2000) } }
-        val bytes = (state.value.result as? FitResult.Fits)?.bytes ?: return@decoding null
+        val bytes = state.value.result?.previewBytes() ?: return@decoding null
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
     }
 

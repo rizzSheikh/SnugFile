@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.droid.snugfile.R
+import com.droid.snugfile.core.designsystem.components.Note
 import com.droid.snugfile.core.designsystem.components.TopBar
 import com.droid.snugfile.core.files.suggestedName
 import com.droid.snugfile.core.limit.FitResult
@@ -57,6 +58,7 @@ fun ResultScreen(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            Box(Modifier.fillMaxWidth().height(280.dp)) { preview() }
             when (val result = state.result) {
                 is FitResult.Fits -> {
                     val size = result.bytes.size.toLong()
@@ -79,24 +81,25 @@ fun ResultScreen(
                     }
                     Text(suggestedName(file.name, size, file.kind), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (result.padded) {
-                        Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = MaterialTheme.shapes.medium) {
-                            Text(stringResource(R.string.padded_note), Modifier.fillMaxWidth().padding(12.dp))
-                        }
+                        Note(R.drawable.ic_info, stringResource(R.string.padded_note))
                     }
-                    Box(Modifier.fillMaxWidth().height(360.dp)) { preview() }
                     state.savedSize?.let { Text(stringResource(R.string.saved_checked, formatSize(it)), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
                 }
                 is FitResult.TooBig -> {
+                    Text(stringResource(R.string.smallest_result), Modifier.align(Alignment.CenterHorizontally), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                stringResource(R.string.does_not_fit),
-                                Modifier.semantics {
-                                    heading()
-                                    liveRegion = LiveRegionMode.Polite
-                                },
-                                style = MaterialTheme.typography.titleLarge,
-                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(painterResource(R.drawable.ic_warning), null)
+                                Text(
+                                    stringResource(R.string.does_not_fit),
+                                    Modifier.semantics {
+                                        heading()
+                                        liveRegion = LiveRegionMode.Polite
+                                    },
+                                    style = MaterialTheme.typography.titleLarge,
+                                )
+                            }
                             Text(stringResource(R.string.smallest_reached, formatSize(result.smallestBytes)))
                             Text(stringResource(R.string.your_maximum, stringResource(R.string.size_with_unit, form.max.trim(), unitLabel(form.unit))))
                             val width = form.width.toIntOrNull()
@@ -140,5 +143,5 @@ private fun ResultScreenFitsPreview() {
 @Preview(widthDp = 360, heightDp = 800)
 @Composable
 private fun ResultScreenTooBigPreview() {
-    SnugFileTheme { Surface { ResultScreen(previewState("50"), {}, {}, {}, {}) } }
+    SnugFileTheme { Surface { ResultScreen(previewState("50"), { ResultPreview(1, { SampleData.page(it) }) }, {}, {}, {}) } }
 }

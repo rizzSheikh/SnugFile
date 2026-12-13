@@ -116,6 +116,15 @@ class CompressViewModelTest {
     }
 
     @Test
+    fun aPdfThatDoesNotFitIsStillPreviewedButNotSaved() {
+        files.imported = ImportResult.Ok(pdf)
+        compressor.work = { FitResult.TooBig(1_500, ByteArray(1_500)) }
+        compressed().save("target")
+        assertEquals("preview.pdf", files.cachedName)
+        assertNull(files.savedTo)
+    }
+
+    @Test
     fun aBadLimitStaysOnTheLimitScreen() {
         val model = model().apply { open("uri"); setForm(LimitForm(max = "")); compress() }
         assertEquals(Screen.Limit, model.state.value.screen)

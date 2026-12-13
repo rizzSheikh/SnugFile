@@ -32,7 +32,9 @@ class JpegFitTest {
 
     @Test
     fun doesNotShrinkWhenNotAllowed() {
-        assertEquals(FitResult.TooBig(20_000), fitJpeg(SizeRange(0, 10_000), false, encoder))
+        val result = fitJpeg(SizeRange(0, 10_000), false, encoder) as FitResult.TooBig
+        assertEquals(20_000L, result.smallestBytes)
+        assertEquals(20_000, result.bytes?.size)
     }
 
     @Test

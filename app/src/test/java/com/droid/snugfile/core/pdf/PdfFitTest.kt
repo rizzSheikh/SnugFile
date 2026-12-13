@@ -22,7 +22,9 @@ class PdfFitTest {
     @Test
     fun fitReportsSmallest() {
         val smallest = writeJpegPdf(page(PdfQuality(50, 25))).size
-        assertEquals(FitResult.TooBig(smallest.toLong()), fitPdf(SizeRange(0, 1_000), ::page))
+        val result = fitPdf(SizeRange(0, 1_000), ::page) as FitResult.TooBig
+        assertEquals(smallest.toLong(), result.smallestBytes)
+        assertEquals(smallest, result.bytes?.size)
     }
 
     @Test

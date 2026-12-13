@@ -16,14 +16,16 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -32,6 +34,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.droid.snugfile.R
+import com.droid.snugfile.core.designsystem.components.CheckChip
+import com.droid.snugfile.core.designsystem.components.Note
 import com.droid.snugfile.core.designsystem.components.TopBar
 import com.droid.snugfile.core.files.FileKind
 import com.droid.snugfile.core.files.PickedFile
@@ -62,36 +66,36 @@ fun LimitScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    Text(file.name, style = MaterialTheme.typography.titleMedium)
-                    val detail = when {
-                        file.pages != null -> pluralStringResource(R.plurals.page_count, file.pages, file.pages)
-                        file.widthPx != null && file.heightPx != null ->
-                            stringResource(R.string.pixel_dimensions, file.widthPx, file.heightPx)
-                        else -> null
+                Row(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                    val icon = if (file.kind == FileKind.Pdf) R.drawable.ic_document else R.drawable.ic_image
+                    Icon(painterResource(icon), null, tint = MaterialTheme.colorScheme.primary)
+                    Column {
+                        Text(file.name, style = MaterialTheme.typography.titleMedium)
+                        val detail = when {
+                            file.pages != null -> pluralStringResource(R.plurals.page_count, file.pages, file.pages)
+                            file.widthPx != null && file.heightPx != null ->
+                                stringResource(R.string.pixel_dimensions, file.widthPx, file.heightPx)
+                            else -> null
+                        }
+                        val size = formatSize(file.size)
+                        Text(if (detail == null) size else stringResource(R.string.file_details, size, detail), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    val size = formatSize(file.size)
-                    Text(if (detail == null) size else stringResource(R.string.file_details, size, detail), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (file.kind == FileKind.Pdf) {
-                Surface(color = MaterialTheme.colorScheme.tertiaryContainer, shape = MaterialTheme.shapes.medium) {
-                    Text(stringResource(R.string.pdf_warning), Modifier.fillMaxWidth().padding(12.dp))
-                }
+                Note(R.drawable.ic_warning, stringResource(R.string.pdf_warning))
             }
             Text(stringResource(R.string.maximum_size), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PRESETS.forEach { (value, unit) ->
-                    FilterChip(
-                        selected = form.max == value && form.unit == unit,
-                        onClick = { onFormChange(form.copy(max = value, unit = unit)) },
-                        label = { Text(stringResource(R.string.size_with_unit, value, unitLabel(unit))) },
-                    )
+                    CheckChip(form.max == value && form.unit == unit, stringResource(R.string.size_with_unit, value, unitLabel(unit))) {
+                        onFormChange(form.copy(max = value, unit = unit))
+                    }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SizeUnit.entries.forEach { unit ->
-                    FilterChip(form.unit == unit, { onFormChange(form.copy(unit = unit)) }, { Text(unitLabel(unit)) })
+                    CheckChip(form.unit == unit, unitLabel(unit)) { onFormChange(form.copy(unit = unit)) }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

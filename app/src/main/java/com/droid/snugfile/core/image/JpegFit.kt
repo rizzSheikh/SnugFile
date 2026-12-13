@@ -36,10 +36,10 @@ fun fitJpeg(range: SizeRange, allowShrink: Boolean, encoder: JpegEncoder): FitRe
             return if (padded.size <= range.maxBytes) {
                 FitResult.Fits(padded, padded = true, scale = scale)
             } else {
-                FitResult.TooBig(padded.size.toLong())
+                FitResult.TooBig(padded.size.toLong(), padded)
             }
         }
-        if (!allowShrink || scale * SCALE_STEP < MIN_SCALE) return FitResult.TooBig(smallest.size.toLong())
+        if (!allowShrink || scale * SCALE_STEP < MIN_SCALE) return FitResult.TooBig(smallest.size.toLong(), smallest)
         scale *= SCALE_STEP
     }
 }
