@@ -11,17 +11,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.koin.compose.viewmodel.koinViewModel
 import com.droid.snugfile.core.files.FileKind
 import com.droid.snugfile.core.files.suggestedName
-import com.droid.snugfile.core.limit.FitResult
-import kotlinx.coroutines.launch
 import com.droid.snugfile.core.image.PixelSize
 import com.droid.snugfile.core.image.parsePixelSize
+import com.droid.snugfile.core.limit.FitResult
 import com.droid.snugfile.feature.compress.ui.CropScreen
 import com.droid.snugfile.feature.compress.ui.ErrorDialog
 import com.droid.snugfile.feature.compress.ui.HomeScreen
@@ -31,6 +29,8 @@ import com.droid.snugfile.feature.compress.ui.ResultScreen
 import com.droid.snugfile.feature.compress.ui.WorkingScreen
 import com.droid.snugfile.feature.compress.viewmodel.CompressViewModel
 import com.droid.snugfile.feature.compress.viewmodel.Screen
+import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun CompressRoute(onAbout: () -> Unit, modifier: Modifier = Modifier, viewModel: CompressViewModel = koinViewModel()) {
@@ -60,7 +60,7 @@ fun CompressRoute(onAbout: () -> Unit, modifier: Modifier = Modifier, viewModel:
         state.screen == Screen.Result && file != null -> ResultScreen(
             state = state,
             preview = {
-                ResultPreview(file.pages ?: 1, viewModel::resultPage)
+                ResultPreview(file.pages ?: 1, viewModel::resultPage, smallest = state.result is FitResult.TooBig)
             },
             onSave = {
                 (state.result as? FitResult.Fits)?.let {

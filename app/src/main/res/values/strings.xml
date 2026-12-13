@@ -86,4 +86,6 @@
     <string name="file_details">%1$s · %2$s</string>
     <string name="crop_square">1:1</string>
     <string name="smallest_result">Smallest result</string>
+    <string name="pinch_to_zoom">Pinch to zoom</string>
+    <string name="page_of">Page %1$d of %2$d · swipe for more</string>
 </resources>

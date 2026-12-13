@@ -13,9 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -86,7 +86,6 @@ fun ResultScreen(
                     state.savedSize?.let { Text(stringResource(R.string.saved_checked, formatSize(it)), Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
                 }
                 is FitResult.TooBig -> {
-                    Text(stringResource(R.string.smallest_result), Modifier.align(Alignment.CenterHorizontally), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -111,13 +110,11 @@ fun ResultScreen(
                 null -> Unit
             }
         }
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Only a file that fits may be saved or shared.
             if (state.result is FitResult.Fits) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Button(onSave, Modifier.weight(1f).heightIn(min = 56.dp)) { Text(stringResource(R.string.save)) }
-                    OutlinedButton(onShare, Modifier.weight(1f).heightIn(min = 56.dp)) { Text(stringResource(R.string.share)) }
-                }
+                Button(onSave, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.save)) }
+                FilledTonalButton(onShare, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.share)) }
             }
             TextButton(onChangeLimit, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.change_limit)) }
         }
@@ -143,5 +140,5 @@ private fun ResultScreenFitsPreview() {
 @Preview(widthDp = 360, heightDp = 800)
 @Composable
 private fun ResultScreenTooBigPreview() {
-    SnugFileTheme { Surface { ResultScreen(previewState("50"), { ResultPreview(1, { SampleData.page(it) }) }, {}, {}, {}) } }
+    SnugFileTheme { Surface { ResultScreen(previewState("50"), { ResultPreview(1, { SampleData.page(it) }, smallest = true) }, {}, {}, {}) } }
 }
